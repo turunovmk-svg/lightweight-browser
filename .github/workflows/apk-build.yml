@@ -1,0 +1,93 @@
+name: Build APK for Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install pyinstaller requests
+
+      - name: Install Buildozer (Android build tool)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            git \
+            curl \
+            wget \
+            zip \
+            unzip \
+            openjdk-21-jdk
+          pip install buildozer
+
+      - name: Initialize Buildozer
+        run: |
+          cd lightweight-browser
+          buildozer init
+
+      - name: Configure Buildozer
+        run: |
+          cd lightweight-browser
+          # Edit buildozer.spec to optimize for low-end systems
+          cat > buildozer.spec << 'SPECEOF'
+[app]
+
+# Basic information
+title = Text-Mode Browser
+package_name = org.turunovmk.textbrowser
+source.dir = .
+android.minapi = 21
+android.target = 32
+android.permissions =
+
+# Don't include Pywal (would add bloat)
+presplash.filename = 
+presplash.color = #000000
+
+# Work in windowed mode
+fullscreen = 0
+
+# Optimize for low RAM
+android.optimize_enabled = 1
+android.optimize.multidex = false
+
+# Remove default logger to save space
+logger.level = warning
+
+# Our Python source
+source.include_extensions = py,png,jpeg,jpg,kv,atlas
+source.exclude_extensions = spec
+
+# Include our text_browser.py
+android.packages = python3
+android.extra_sourcefiles = text_browser.py:.
+
+SPECEOF
+
+      - name: Build APK
+        run: |
+          cd lightweight-browser
+          buildozer -v android debug 2>&1 | tail -50
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: text-browser-apk
+          path: lightweight-browser/bin/*.apk
+          retention-days: 30
