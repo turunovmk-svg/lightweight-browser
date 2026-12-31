@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightweight Browser</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="browser">
+        <div class="toolbar">
+            <input type="text" id="urlbar" placeholder="Введите адрес...">
+            <button id="goBtn">Перейти</button>
+            <button id="refreshBtn">Обновить</button>
+        </div>
+        <div class="content">
+            <iframe id="viewport" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+    </div>
+</body>
+</html>
